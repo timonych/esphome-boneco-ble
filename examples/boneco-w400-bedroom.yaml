@@ -1,0 +1,45 @@
+packages:
+  remote_config: !include _template-boneco-w400.yaml
+
+substitutions:
+  devicename: boneco-w400-ble-bedroom
+  esphome_name: ${devicename}
+  esphome_friendly_name: ${esphome_name}
+  boneco_ble_device_key: !secret boneco_w400_bedroom_key
+  boneco_ble_mac_address: !secret boneco_w400_bedroom_mac
+  boneco_ble_device_model: "w400"
+
+esphome:
+  name: ${esphome_name}
+  friendly_name: ${esphome_friendly_name}
+
+esp32:
+  variant: esp32c6
+  partitions: partitions.csv
+  cpu_frequency: 160MHz
+  framework:
+    type: esp-idf
+
+zigbee:
+  router: false
+
+binary_sensor:
+  - platform: gpio
+    pin:
+      number: GPIO9
+      mode: INPUT_PULLUP
+      inverted: true
+    name: "Boot Button"
+    internal: true
+    on_multi_click:
+      - timing:
+          - ON for at least 5s
+        then:
+          - zigbee.factory_reset:
+
+sensor:
+  - platform: internal_temperature
+    name: "Chip Temperature"
+    icon: "mdi:temperature-celsius"
+    entity_category: diagnostic
+    update_interval: 60s

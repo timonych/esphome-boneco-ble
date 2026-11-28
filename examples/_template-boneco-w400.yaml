@@ -1,0 +1,164 @@
+substitutions:
+  esphome_name: _template-boneco-ble
+  esphome_friendly_name: ${esphome_name}
+  # Replace these placeholders or override them in the device configuration.
+  boneco_ble_device_key: "REPLACE_WITH_32_HEX_DEVICE_KEY"
+  boneco_ble_mac_address: "AA:BB:CC:DD:EE:FF"
+  boneco_ble_device_model: ""
+
+esphome:
+  name: ${esphome_name}
+  friendly_name: ${esphome_friendly_name}
+
+wifi:
+  power_save_mode: light
+  # output_power: 13dB
+
+logger:
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/timonych/esphome-boneco-ble
+      ref: feature@boneco-w400
+    components: [boneco_ble]
+
+time:
+  - platform: sntp
+    id: boneco_clock
+    timezone: Europe/Moscow
+
+ble_client:
+  - id: boneco_ble_client_id
+    auto_connect: true
+    mac_address: ${boneco_ble_mac_address}
+
+boneco_ble:
+  - id: boneco_ble_device_id
+    ble_client_id: boneco_ble_client_id
+    device_key: ${boneco_ble_device_key}
+    device_model: ${boneco_ble_device_model}
+
+fan:
+  - platform: boneco_ble
+    id: boneco_fan
+    name: "Boneco Fan"
+    internal: true
+    boneco_ble_id: boneco_ble_device_id
+
+select:
+  - platform: boneco_ble
+    name: "Boneco Operating Mode"
+    boneco_ble_id: boneco_ble_device_id
+
+binary_sensor:
+  - platform: boneco_ble
+    name: "Boneco Water Missing"
+    boneco_ble_id: boneco_ble_device_id
+    type: no_water
+
+  - platform: boneco_ble
+    name: "Boneco Humidifier Pack Error"
+    boneco_ble_id: boneco_ble_device_id
+    type: hum_pack_error
+
+switch:
+  - platform: boneco_ble
+    name: "Boneco Power"
+    boneco_ble_id: boneco_ble_device_id
+
+  - platform: boneco_ble
+    name: "Boneco Child Lock"
+    boneco_ble_id: boneco_ble_device_id
+    type: child_lock
+
+button:
+  - platform: boneco_ble
+    name: "Boneco Cleaning Completed"
+    boneco_ble_id: boneco_ble_device_id
+    type: cleaning
+    time_id: boneco_clock
+
+  - platform: boneco_ble
+    name: "Boneco ISS Replaced"
+    boneco_ble_id: boneco_ble_device_id
+    type: iss_replacement
+    time_id: boneco_clock
+
+sensor:
+  - platform: ble_client
+    type: rssi
+    name: "Boneco Bluetooth RSSI"
+    ble_client_id: boneco_ble_client_id
+    entity_category: diagnostic
+
+  - platform: boneco_ble
+    name: "Boneco Temperature"
+    boneco_ble_id: boneco_ble_device_id
+    type: temperature
+
+  - platform: boneco_ble
+    name: "Boneco Humidity"
+    boneco_ble_id: boneco_ble_device_id
+
+number:
+  - platform: boneco_ble
+    name: "Boneco Fan Speed"
+    boneco_ble_id: boneco_ble_device_id
+    type: fan_speed
+
+  - platform: boneco_ble
+    name: "Target Humidity"
+    boneco_ble_id: boneco_ble_device_id
+    type: target_humidity
+
+  - platform: boneco_ble
+    name: "Minimum LED Brightness"
+    boneco_ble_id: boneco_ble_device_id
+    type: min_led_brightness
+
+  - platform: boneco_ble
+    name: "Maximum LED Brightness"
+    boneco_ble_id: boneco_ble_device_id
+    type: max_led_brightness
+
+text_sensor:
+  - platform: boneco_ble
+    name: "Boneco BLE Connected"
+    boneco_ble_id: boneco_ble_device_id
+    type: ble_connected
+
+  - platform: boneco_ble
+    name: "Boneco Device Info Available"
+    boneco_ble_id: boneco_ble_device_id
+    type: device_info_available
+
+  - platform: boneco_ble
+    name: "Boneco MAC"
+    boneco_ble_id: boneco_ble_device_id
+    type: mac_address
+
+  - platform: boneco_ble
+    name: "Boneco Serial Number"
+    boneco_ble_id: boneco_ble_device_id
+    type: serial_number
+
+  - platform: boneco_ble
+    name: "Boneco Software Version"
+    boneco_ble_id: boneco_ble_device_id
+    type: software_version
+
+  - platform: boneco_ble
+    name: "Boneco Hardware Version"
+    boneco_ble_id: boneco_ble_device_id
+    type: hardware_version
+
+  - platform: boneco_ble
+    name: "Boneco Next Cleaning"
+    boneco_ble_id: boneco_ble_device_id
+    type: next_cleaning
+
+  - platform: boneco_ble
+    name: "Boneco Next ISS Replacement"
+    boneco_ble_id: boneco_ble_device_id
+    type: next_iss_replacement
